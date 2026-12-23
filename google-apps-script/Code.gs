@@ -175,24 +175,15 @@ function doPost(e) {
     );
 
     const sheet = getSheet();
-    sheet.appendRow([
-      new Date(),
-      data.folio,
-      data.date,
-      data.time,
-      durationMin,
-      data.serviceName || data.service,
-      data.extraName || 'Ninguno',
-      data.barberId || '',
-      data.barberName,
-      data.clientName,
-      data.phone,
-      data.email,
-      data.total,
-      data.notes || '',
-      'Confirmada',
-      event.getId()
-    ]);
+    // Escribir en la primera fila libre del formato Control de Citas (desde la fila 5)
+    let targetRow = 5;
+    while (sheet.getRange(targetRow, 3).getValue() !== '') targetRow++;
+    sheet.getRange(targetRow, 3, 1, 13).setValues([[
+      data.date, data.time, data.clientName, data.phone, data.email || '',
+      data.serviceName || data.service, data.barberName, data.extraName || 'Ninguno',
+      'Presencial', (data.notes || '') + ' · Folio ' + data.folio,
+      data.total, '', 'Confirmada'
+    ]]);
 
     const recipient = OWNER_EMAIL || Session.getActiveUser().getEmail();
     if (recipient) {
