@@ -16,7 +16,7 @@
  */
 
 const SHEET_NAME = 'Citas';
-const OWNER_EMAIL = 'agenda.navajaycorte@gmail.com';
+const OWNER_EMAIL = 'christian.nanotec@gmail.com';
 const BUFFER_MINUTES = 10;
 
 // Mapea cada barbero al ID de su calendario de Google (o 'primary' para usar tu calendario principal).
