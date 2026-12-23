@@ -33,7 +33,7 @@ function jsonResponse(payload) {
 }
 
 function getSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById('1KbmeBI2hiWMksmIL__vSL67E3NMTXQwNhT2-6oHQqmY'); // Control de Citas - Navaja y Corte
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME);
