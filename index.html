@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Navaja &amp; Corte — Barbería Clásica y Moderna</title>
+  <meta name="description" content="Navaja &amp; Corte — Barbería clásica y moderna en Tonalá, Jalisco. Consulta disponibilidad en línea, elige tu servicio y barbero, y agenda tu cita con confirmación inmediata en Google Calendar." />
+  <meta property="og:title" content="Navaja &amp; Corte — Barbería Clásica y Moderna" />
+  <meta property="og:description" content="Agenda tu corte, fade o ritual de barba en segundos con disponibilidad en línea y confirmación en Google Calendar." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/hero-barberia.jpg" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311100e'/%3E%3Ccircle cx='10' cy='10' r='3' fill='none' stroke='%23c9a25e' stroke-width='2'/%3E%3Ccircle cx='10' cy='22' r='3' fill='none' stroke='%23c9a25e' stroke-width='2'/%3E%3Cpath d='M12.5 11.8L25 22M12.5 20.2L25 10' stroke='%23c9a25e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#11100e',
+            charcoal: '#1a1815',
+            surface: '#22201c',
+            borderwarm: '#343028',
+            brass: '#c9a25e',
+            brasslight: '#dfc085',
+            cream: '#f5efe4',
+            muted: '#a89f91'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #11100e;
+      color: #f5efe4;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .hero-overlay {
+      background: linear-gradient(105deg, rgba(17,16,14,0.92) 0%, rgba(17,16,14,0.72) 55%, rgba(17,16,14,0.45) 100%);
+    }
+    .slot-btn {
+      transition: all 0.15s ease;
+    }
+    .slot-btn:hover:not(:disabled) {
+      border-color: #c9a25e;
+      background-color: rgba(201, 162, 94, 0.14);
+      color: #f5efe4;
+    }
+    .slot-btn.selected {
+      background-color: #c9a25e;
+      border-color: #c9a25e;
+      color: #11100e;
+      font-weight: 600;
+    }
+    .modal-backdrop {
+      background: rgba(8, 7, 6, 0.78);
+      backdrop-filter: blur(4px);
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.8) sepia(0.3) saturate(2) hue-rotate(10deg);
+      cursor: pointer;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #11100e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #343028;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #c9a25e;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brass selection:text-obsidian">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-borderwarm/80 bg-obsidian/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#inicio" class="flex items-center gap-2.5 group shrink-0">
+        <div class="w-9 h-9 rounded-lg border border-brass/50 bg-brass/10 flex items-center justify-center text-brass group-hover:bg-brass group-hover:text-obsidian transition-colors">
+          <i data-lucide="scissors" class="w-4 h-4"></i>
+        </div>
+        <div class="leading-tight">
+          <span class="font-serif text-lg font-semibold tracking-wide text-cream block">Navaja &amp; Corte</span>
+          <span class="text-[10px] uppercase tracking-[0.18em] text-brass block">Barbería Clásica y Moderna</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm text-muted">
+        <a href="#servicios" class="hover:text-cream transition-colors">Servicios</a>
+        <a href="#barberos" class="hover:text-cream transition-colors">Barberos</a>
+        <a href="#agenda" class="hover:text-cream transition-colors">Disponibilidad</a>
+        <a href="#galeria" class="hover:text-cream transition-colors">Galería</a>
+        <a href="#ubicacion" class="hover:text-cream transition-colors">Ubicación</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="#agenda" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brass text-obsidian text-sm font-semibold hover:bg-brasslight transition-colors whitespace-nowrap">
+          <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+          <span>Agendar cita</span>
+        </a>
+        <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg border border-borderwarm text-cream" aria-label="Abrir menú">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-borderwarm bg-charcoal px-4 py-3 space-y-2 text-sm">
+      <a href="#servicios" class="block py-2 text-muted hover:text-cream mobile-nav-link">Servicios y precios</a>
+      <a href="#barberos" class="block py-2 text-muted hover:text-cream mobile-nav-link">Barberos</a>
+      <a href="#agenda" class="block py-2 text-muted hover:text-cream mobile-nav-link">Agendar y disponibilidad</a>
+      <a href="#galeria" class="block py-2 text-muted hover:text-cream mobile-nav-link">Galería</a>
+      <a href="#ubicacion" class="block py-2 text-muted hover:text-cream mobile-nav-link">Ubicación y políticas</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="inicio" class="relative overflow-hidden border-b border-borderwarm">
+    <img src="assets/hero-barberia.jpg"
+         alt="Interior de Barbería Navaja y Corte"
+         class="absolute inset-0 w-full h-full object-cover object-center" />
+    <div class="hero-overlay relative">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28 lg:py-32">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-brass/40 bg-obsidian/70 text-brass text-xs font-medium mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Agenda en línea · Confirmación inmediata con Google Calendar</span>
+          </div>
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-cream tracking-tight">
+            Oficio clásico, <span class="text-brass italic">precisión moderna</span> en cada corte.
+          </h1>
+          <p class="mt-5 text-base sm:text-lg text-muted leading-relaxed max-w-xl">
+            Reserva tu lugar en segundos eligiendo tu servicio, tu barbero favorito y el horario libre en tiempo real. Sincronización directa con Gmail y Google Calendar.
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href="#agenda" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-brass text-obsidian font-semibold text-sm hover:bg-brasslight transition-colors shadow-lg shadow-brass/10">
+              <i data-lucide="calendar-check" class="w-4 h-4"></i>
+              Reservar cita ahora
+            </a>
+            <a href="#servicios" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg border border-borderwarm bg-obsidian/70 text-cream font-medium text-sm hover:border-brass/60 transition-colors">
+              Ver servicios y precios
+            </a>
+          </div>
+          <div class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-8 border-t border-borderwarm/70 text-sm">
+            <div class="flex items-start gap-2.5">
+              <i data-lucide="clock" class="w-4 h-4 text-brass mt-0.5 shrink-0"></i>
+              <div>
+                <p class="font-medium text-cream">Horario</p>
+                <p class="text-muted text-xs mt-0.5">Lun–Sáb 10:00–20:00<br/>Dom 10:00–16:00</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <i data-lucide="users" class="w-4 h-4 text-brass mt-0.5 shrink-0"></i>
+              <div>
+                <p class="font-medium text-cream">3 Barberos</p>
+                <p class="text-muted text-xs mt-0.5">Diego, Mateo y Santiago<br/>con agenda propia</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <i data-lucide="shield-check" class="w-4 h-4 text-brass mt-0.5 shrink-0"></i>
+              <div>
+                <p class="font-medium text-cream">Confirmación inmediata</p>
+                <p class="text-muted text-xs mt-0.5">Folio, WhatsApp y<br/>archivo .ICS / Calendar</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="servicios" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <div>
+        <span class="text-xs uppercase tracking-[0.2em] text-brass font-semibold">Menú de servicios</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-cream mt-2">Cortes, barba y cuidado</h2>
+        <p class="text-muted text-sm mt-2 max-w-xl">Precios en pesos mexicanos (MXN). Selecciona cualquier servicio para ir directo a elegir barbero y horario.</p>
+      </div>
+      <div id="service-filters" class="flex flex-wrap gap-2"></div>
+    </div>
+
+    <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </section>
+
+  <!-- Barbers Section -->
+  <section id="barberos" class="border-y border-borderwarm bg-charcoal/50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+      <div class="mb-10">
+        <span class="text-xs uppercase tracking-[0.2em] text-brass font-semibold">Nuestro equipo</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-cream mt-2">Elige a tu barbero</h2>
+        <p class="text-muted text-sm mt-2 max-w-xl">Cada barbero maneja su propio bloque de horarios y disponibilidad independiente.</p>
+      </div>
+
+      <div id="barbers-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- Booking & Availability Section -->
+  <section id="agenda" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="text-xs uppercase tracking-[0.2em] text-brass font-semibold">Agenda en línea</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-cream mt-2">Reserva y disponibilidad</h2>
+        <p class="text-muted text-sm mt-2">Calculamos los espacios libres según la duración del servicio + 10 min de limpieza entre clientes.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-brass/40 bg-brass/10 text-brass">
+          <span class="w-1.5 h-1.5 rounded-full bg-brass"></span>
+          Agenda en línea
+        </span>
+      </div>
+    </div>
+
+    <!-- Mode Tabs -->
+    <div class="inline-flex p-1 rounded-xl bg-charcoal border border-borderwarm mb-6">
+      <button id="tab-book-btn" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-brass text-obsidian transition-colors flex items-center gap-2">
+        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+        Agendar cita
+      </button>
+      <button id="tab-panel-btn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium text-muted hover:text-cream transition-colors flex items-center gap-2">
+        <i data-lucide="list-checks" class="w-4 h-4"></i>
+        Panel de citas (<span id="bookings-count">0</span>)
+      </button>
+    </div>
+
+    <!-- Booking Form View -->
+    <div id="view-book" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-8 space-y-6">
+        <!-- Step 1: Service -->
+        <div class="rounded-2xl border border-borderwarm bg-charcoal p-5 sm:p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-7 h-7 rounded-full bg-brass text-obsidian text-xs font-bold flex items-center justify-center">1</span>
+            <h3 class="text-base font-semibold text-cream">Elige tu servicio principal</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="book-service" class="block text-xs text-muted mb-1.5">Servicio</label>
+              <select id="book-service" class="w-full rounded-lg border border-borderwarm bg-obsidian px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:border-brass"></select>
+            </div>
+            <div>
+              <label for="book-extra" class="block text-xs text-muted mb-1.5">Extra opcional</label>
+              <select id="book-extra" class="w-full rounded-lg border border-borderwarm bg-obsidian px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:border-brass">
+                <option value="">Ninguno</option>
+                <option value="ceja">Perfilado de ceja (+15 min · +$50 MXN)</option>
+                <option value="diseno">Diseño / grecas (+15 min · +$60 MXN)</option>
+                <option value="mascarilla">Mascarilla negra (+20 min · +$110 MXN)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Barber, Date & Time -->
+        <div class="rounded-2xl border border-borderwarm bg-charcoal p-5 sm:p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-7 h-7 rounded-full bg-brass text-obsidian text-xs font-bold flex items-center justify-center">2</span>
+            <h3 class="text-base font-semibold text-cream">Barbero, fecha y horario disponible</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+            <div>
+              <label for="book-barber" class="block text-xs text-muted mb-1.5">Barbero</label>
+              <select id="book-barber" class="w-full rounded-lg border border-borderwarm bg-obsidian px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:border-brass"></select>
+            </div>
+            <div>
+              <label for="book-date" class="block text-xs text-muted mb-1.5">Fecha de la cita</label>
+              <input id="book-date" type="date" class="w-full rounded-lg border border-borderwarm bg-obsidian px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:border-brass" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-medium text-muted">Horarios disponibles para <span id="slots-date-label" class="text-cream"></span></span>
+            <div class="flex items-center gap-3 text-[11px] text-muted">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm border border-borderwarm bg-obsidian inline-block"></span> Libre</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-brass inline-block"></span> Elegido</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-surface/60 border border-borderwarm/40 inline-block"></span> Ocupado</span>
+            </div>
+          </div>
+
+          <div id="slots-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5"></div>
+          <p id="slots-empty-msg" class="hidden text-sm text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-4 py-3 mt-3"></p>
+        </div>
+
+        <!-- Step 3: Client Details -->
+        <form id="booking-form" class="rounded-2xl border border-borderwarm bg-charcoal p-5 sm:p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-7 h-7 rounded-full bg-brass text-obsidian text-xs font-bold flex items-center justify-center">3</span>
+            <h3 class="text-base font-semibold text-cream">Tus datos de confirmación</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="client-name" class="block text-xs text-muted mb-1.5">Nombre completo *</label>
+              <input id="client-name" type="text" required autocomplete="name" placeholder="Tu nombre y apellido"
+                     class="w-full rounded-lg border border-borderwarm bg-obsidian px-3.5 py-2.5 text-sm text-cream placeholder:text-muted/50 focus:outline-none focus:border-brass" />
+            </div>
+            <div>
+              <label for="client-phone" class="block text-xs text-muted mb-1.5">WhatsApp / Teléfono *</label>
+              <input id="client-phone" type="tel" required autocomplete="tel" placeholder="33 1234 5678"
+                     class="w-full rounded-lg border border-borderwarm bg-obsidian px-3.5 py-2.5 text-sm text-cream placeholder:text-muted/50 focus:outline-none focus:border-brass" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="client-email" class="block text-xs text-muted mb-1.5">Correo electrónico (para invitación de Calendar) *</label>
+              <input id="client-email" type="email" required autocomplete="email" placeholder="tu.correo@gmail.com"
+                     class="w-full rounded-lg border border-borderwarm bg-obsidian px-3.5 py-2.5 text-sm text-cream placeholder:text-muted/50 focus:outline-none focus:border-brass" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="client-notes" class="block text-xs text-muted mb-1.5">Notas para el barbero (opcional)</label>
+              <textarea id="client-notes" rows="2" placeholder="Preferencia de corte, altura del desvanecido o detalles de tu barba..."
+                        class="w-full rounded-lg border border-borderwarm bg-obsidian px-3.5 py-2.5 text-sm text-cream placeholder:text-muted/50 focus:outline-none focus:border-brass"></textarea>
+            </div>
+          </div>
+
+          <button id="submit-booking-btn" type="submit" class="mt-6 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-brass text-obsidian font-semibold text-sm hover:bg-brasslight transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>Confirmar cita</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Sticky Summary -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24 rounded-2xl border border-brass/30 bg-charcoal p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-borderwarm pb-3">
+          <h3 class="font-serif text-xl font-semibold text-cream">Resumen</h3>
+          <i data-lucide="receipt-text" class="w-5 h-5 text-brass"></i>
+        </div>
+
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between gap-3">
+            <span class="text-muted">Servicio</span>
+            <span id="sum-service" class="text-cream font-medium text-right">—</span>
+          </div>
+          <div class="flex justify-between gap-3">
+            <span class="text-muted">Extra</span>
+            <span id="sum-extra" class="text-cream text-right">Ninguno</span>
+          </div>
+          <div class="flex justify-between gap-3">
+            <span class="text-muted">Barbero</span>
+            <span id="sum-barber" class="text-cream font-medium text-right">—</span>
+          </div>
+          <div class="flex justify-between gap-3">
+            <span class="text-muted">Fecha</span>
+            <span id="sum-date" class="text-cream text-right">—</span>
+          </div>
+          <div class="flex justify-between gap-3">
+            <span class="text-muted">Horario</span>
+            <span id="sum-time" class="text-brass font-semibold text-right">Por elegir</span>
+          </div>
+          <div class="flex justify-between gap-3">
+            <span class="text-muted">Duración est.</span>
+            <span id="sum-duration" class="text-cream text-right">—</span>
+          </div>
+        </div>
+
+        <div class="border-t border-borderwarm pt-4 flex items-baseline justify-between">
+          <span class="text-sm text-muted">Total estimado</span>
+          <span id="sum-total" class="text-2xl font-bold text-brass">$0 MXN</span>
+        </div>
+
+        <div class="rounded-xl bg-obsidian/80 border border-borderwarm p-3.5 text-xs text-muted space-y-1.5 leading-relaxed">
+          <p class="flex items-start gap-2"><i data-lucide="info" class="w-3.5 h-3.5 text-brass shrink-0 mt-0.5"></i> Pago en sucursal (efectivo, transferencia o tarjeta).</p>
+          <p class="flex items-start gap-2"><i data-lucide="alert-circle" class="w-3.5 h-3.5 text-brass shrink-0 mt-0.5"></i> 15 minutos de tolerancia para conservar tu lugar.</p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Appointments Panel View -->
+    <div id="view-panel" class="hidden rounded-2xl border border-borderwarm bg-charcoal p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-borderwarm">
+        <div>
+          <h3 class="text-lg font-semibold text-cream">Panel de citas</h3>
+          <p class="text-xs text-muted mt-0.5">Consulta el estado de las reservas, actualiza o cancela una cita para liberar el horario.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="panel-barber-filter" class="rounded-lg border border-borderwarm bg-obsidian px-3 py-2 text-xs text-cream focus:outline-none focus:border-brass">
+            <option value="all">Todos los barberos</option>
+          </select>
+          <button id="sync-now-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-borderwarm text-xs font-medium text-cream hover:border-brass/60 transition-colors">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-brass"></i>
+            Actualizar
+          </button>
+          <button id="export-csv-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-borderwarm text-xs font-medium text-cream hover:border-brass/60 transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-brass"></i>
+            Exportar CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm min-w-[680px]">
+          <thead class="text-xs uppercase tracking-wider text-muted border-b border-borderwarm">
+            <tr>
+              <th class="py-3 pr-3">Folio</th>
+              <th class="py-3 px-3">Fecha y Hora</th>
+              <th class="py-3 px-3">Cliente</th>
+              <th class="py-3 px-3">Servicio</th>
+              <th class="py-3 px-3">Barbero</th>
+              <th class="py-3 px-3">Estado</th>
+              <th class="py-3 pl-3 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="panel-bookings-tbody" class="divide-y divide-borderwarm/60"></tbody>
+        </table>
+      </div>
+      <p id="panel-empty-msg" class="hidden text-center text-sm text-muted py-10">Aún no hay citas registradas para este filtro.</p>
+    </div>
+  </section>
+
+  <!-- Gallery Section -->
+  <section id="galeria" class="border-y border-borderwarm bg-charcoal/40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+      <div class="mb-10">
+        <span class="text-xs uppercase tracking-[0.2em] text-brass font-semibold">Galería</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-cream mt-2">Estilo, detalle y herramienta</h2>
+        <p class="text-muted text-sm mt-2 max-w-xl">Fades, rituales de barba y el ambiente de nuestras estaciones en Navaja &amp; Corte.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="rounded-2xl overflow-hidden border border-borderwarm bg-charcoal group">
+          <div class="aspect-[4/3] overflow-hidden">
+            <img src="assets/corte-fade.jpg"
+                 alt="Corte skin fade en proceso"
+                 loading="lazy"
+                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          </div>
+          <div class="p-4">
+            <p class="font-semibold text-cream text-sm">Mid &amp; Skin Fade</p>
+            <p class="text-xs text-muted mt-1">Transición limpia a máquina y navaja · Diego Morales</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-borderwarm bg-charcoal group">
+          <div class="aspect-[4/3] overflow-hidden">
+            <img src="assets/barba-herramientas.jpg"
+                 alt="Herramientas clásicas de barbería y toalla caliente"
+                 loading="lazy"
+                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          </div>
+          <div class="p-4">
+            <p class="font-semibold text-cream text-sm">Ritual de Barba &amp; Toalla Caliente</p>
+            <p class="text-xs text-muted mt-1">Navaja desechable nueva por cliente · Mateo Herrera</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-borderwarm bg-charcoal group">
+          <div class="aspect-[4/3] overflow-hidden">
+            <img src="assets/hero-barberia.jpg"
+                 alt="Estaciones de Navaja y Corte"
+                 loading="lazy"
+                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          </div>
+          <div class="p-4">
+            <p class="font-semibold text-cream text-sm">Estaciones de Trabajo</p>
+            <p class="text-xs text-muted mt-1">Ambiente cómodo, música y atención puntual</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Location & Policies -->
+  <section id="ubicacion" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+      <div class="rounded-2xl border border-borderwarm bg-charcoal p-6 sm:p-8 flex flex-col justify-between">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-brass font-semibold">Ubicación y contacto</span>
+          <h2 class="font-serif text-3xl font-bold text-cream mt-2">Visítanos</h2>
+          <div class="mt-6 space-y-4 text-sm">
+            <div class="flex items-start gap-3">
+              <i data-lucide="map-pin" class="w-5 h-5 text-brass shrink-0 mt-0.5"></i>
+              <div>
+                <p id="shop-address" class="font-medium text-cream">Av. Juárez #245</p>
+                <p id="shop-city" class="text-muted text-xs mt-0.5">Col. Centro, Tonalá, Jalisco</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <i data-lucide="phone" class="w-5 h-5 text-brass shrink-0 mt-0.5"></i>
+              <div>
+                <p class="font-medium text-cream">WhatsApp de citas</p>
+                <a id="shop-phone-link" href="https://wa.me/523300000000" target="_blank" rel="noopener noreferrer" class="text-muted text-xs mt-0.5 hover:text-brass transition-colors inline-block">+52 33 0000 0000</a>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <i data-lucide="mail" class="w-5 h-5 text-brass shrink-0 mt-0.5"></i>
+              <div>
+                <p class="font-medium text-cream">Correo de citas y Calendar</p>
+                <a id="shop-email-link" href="mailto:agenda.navajaycorte@gmail.com" class="text-muted text-xs mt-0.5 hover:text-brass transition-colors inline-block">agenda.navajaycorte@gmail.com</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="#agenda" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-brass text-obsidian text-sm font-semibold hover:bg-brasslight transition-colors">
+            <i data-lucide="calendar" class="w-4 h-4"></i>
+            Ir a la agenda
+          </a>
+          <a id="shop-wa-btn" href="https://wa.me/523300000000" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-borderwarm text-cream text-sm font-medium hover:border-brass/60 transition-colors">
+            <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400"></i>
+            Enviar WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-borderwarm bg-charcoal p-6 sm:p-8">
+        <h3 class="font-serif text-2xl font-bold text-cream mb-5">Horarios y políticas</h3>
+        <div class="space-y-3 text-sm border-b border-borderwarm pb-5">
+          <div class="flex justify-between">
+            <span class="text-muted">Lunes a Viernes</span>
+            <span class="text-cream font-medium">10:00 – 20:00 hrs</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-muted">Sábado</span>
+            <span class="text-cream font-medium">10:00 – 20:00 hrs</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-muted">Domingo</span>
+            <span class="text-cream font-medium">10:00 – 16:00 hrs</span>
+          </div>
+        </div>
+        <ul class="mt-5 space-y-3 text-sm text-muted">
+          <li class="flex items-start gap-2.5">
+            <i data-lucide="check" class="w-4 h-4 text-brass shrink-0 mt-0.5"></i>
+            <span>Tolerancia de <strong class="text-cream">15 minutos</strong>; pasado ese tiempo el espacio se libera para el siguiente turno.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <i data-lucide="check" class="w-4 h-4 text-brass shrink-0 mt-0.5"></i>
+            <span>Puedes reagendar o cancelar avisando con al menos <strong class="text-cream">2 horas</strong> de anticipación.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <i data-lucide="check" class="w-4 h-4 text-brass shrink-0 mt-0.5"></i>
+            <span>Desinfección de máquinas y uso de navaja desechable nueva en cada servicio.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-borderwarm bg-obsidian py-8 px-4 sm:px-6 text-center text-xs text-muted">
+    <p class="text-cream font-serif text-base mb-1">Navaja &amp; Corte</p>
+    <p>&copy; <span id="footer-year">2026</span> Navaja &amp; Corte · Barbería Clásica y Moderna. Todos los derechos reservados.</p>
+    <p class="mt-1">Av. Juárez #245, Col. Centro, Tonalá, Jalisco</p>
+  </footer>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-brass/40 bg-charcoal p-6 shadow-2xl">
+      <div class="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="check" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-serif text-2xl font-bold text-cream text-center">¡Cita confirmada!</h3>
+      <p id="confirm-subtitle" class="text-xs text-muted text-center mt-1">Tu horario quedó reservado en la agenda.</p>
+
+      <div id="confirm-details" class="mt-5 rounded-xl bg-obsidian border border-borderwarm p-4 space-y-2 text-sm"></div>
+
+      <div class="mt-5 space-y-2.5">
+        <a id="confirm-gcal-link" href="#" target="_blank" rel="noopener noreferrer"
+           class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-brass text-obsidian text-sm font-semibold hover:bg-brasslight transition-colors">
+          <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+          Agregar a Google Calendar
+        </a>
+        <a id="confirm-wa-link" href="#" target="_blank" rel="noopener noreferrer"
+           class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-500 transition-colors">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          Enviar confirmación por WhatsApp
+        </a>
+        <button id="confirm-ics-btn" type="button"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-brass/50 text-brass text-sm font-semibold hover:bg-brass/10 transition-colors">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          Descargar archivo .ICS
+        </button>
+        <button id="confirm-close-btn" type="button"
+                class="w-full px-4 py-2.5 rounded-lg bg-surface text-cream text-sm font-medium hover:bg-borderwarm transition-colors">
+          Listo, volver a la página
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      shopName: 'Navaja & Corte',
+      address: 'Av. Juárez #245, Col. Centro, Tonalá, Jalisco',
+      phoneDisplay: '+52 33 0000 0000',
+      whatsappNumber: '523300000000',
+      email: 'agenda.navajaycorte@gmail.com',
+      bufferMinutes: 10,
+      slotStepMinutes: 30,
+      storageKey: 'navaja_corte_bookings_v1',
+      // Pega aquí tu URL de implementación web de Google Apps Script (google-apps-script/Code.gs)
+      // para activar la sincronización automática con tu Google Calendar y Google Sheets:
+      APPS_SCRIPT_URL: ''
+    };
+
+    const SERVICES = [
+      { id: 'corte-fade', name: 'Corte clásico o fade', category: 'Cortes', duration: 40, price: 180, desc: 'Desvanecido o tijera, limpieza de contorno con navaja, lavado rápido y peinado.' },
+      { id: 'corte-infantil', name: 'Corte infantil', category: 'Cortes', duration: 30, price: 140, desc: 'Corte cómodo y preciso para niño con acabado limpio.' },
+      { id: 'barba', name: 'Arreglo y perfilado de barba', category: 'Barba', duration: 25, price: 130, desc: 'Rebaje simétrico, perfilado con navaja, toalla caliente y aceite hidratante.' },
+      { id: 'combo-clasico', name: 'Combo Corte + Barba', category: 'Combos', duration: 65, price: 280, desc: 'Nuestro servicio más pedido: corte completo más ritual de barba con toalla caliente.', popular: true },
+      { id: 'combo-ejecutivo', name: 'Combo Ejecutivo', category: 'Combos', duration: 85, price: 370, desc: 'Corte + barba + perfilado de ceja + mascarilla negra purificante.' },
+      { id: 'ceja', name: 'Perfilado de ceja', category: 'Extras', duration: 15, price: 50, desc: 'Limpieza y definición natural con navaja o máquina.' },
+      { id: 'mascarilla', name: 'Limpieza facial y mascarilla', category: 'Extras', duration: 25, price: 130, desc: 'Exfoliación suave, vapor ligero y mascarilla negra para puntos negros.' },
+      { id: 'diseno', name: 'Diseño / grecas', category: 'Extras', duration: 15, price: 60, desc: 'Líneas geométricas o diseño personalizado sobre el desvanecido.' },
+      { id: 'tinte-canas', name: 'Camuflaje de canas o tinte', category: 'Extras', duration: 40, price: 240, desc: 'Matiz natural o coloración uniforme en cabello o barba.' }
+    ];
+
+    const EXTRAS = {
+      '': { name: 'Ninguno', duration: 0, price: 0 },
+      ceja: { name: 'Perfilado de ceja', duration: 15, price: 50 },
+      diseno: { name: 'Diseño / grecas', duration: 15, price: 60 },
+      mascarilla: { name: 'Mascarilla negra', duration: 20, price: 110 }
+    };
+
+    const BARBERS = [
+      {
+        id: 'diego',
+        name: 'Diego Morales',
+        initials: 'DM',
+        role: 'Maestro Barbero',
+        specialties: ['Skin Fade', 'Corte Clásico', 'Tijera'],
+        schedule: 'Lun–Sáb · 10:00–20:00',
+        openHour: 10,
+        closeHour: 20,
+        worksSunday: false,
+        daysOff: [0],
+        bio: 'Especialista en desvanecidos limpios, proporciones clásicas y cortes a tijera.'
+      },
+      {
+        id: 'mateo',
+        name: 'Mateo Herrera',
+        initials: 'MH',
+        role: 'Especialista en Barba',
+        specialties: ['Toalla Caliente', 'Navaja', 'Barba'],
+        schedule: 'Lun–Dom · 10:00–20:00',
+        openHour: 10,
+        closeHour: 20,
+        worksSunday: true,
+        daysOff: [],
+        bio: 'Enfocado en simetría de barba, afeitado tradicional y cuidado facial.'
+      },
+      {
+        id: 'santiago',
+        name: 'Santiago Ramírez',
+        initials: 'SR',
+        role: 'Barbero Estilista',
+        specialties: ['Grecas', 'Cortes Modernos', 'Color'],
+        schedule: 'Mar–Dom · 11:00–20:00',
+        openHour: 11,
+        closeHour: 20,
+        worksSunday: true,
+        daysOff: [1],
+        bio: 'Experto en estilos urbanos, diseños personalizados y camuflaje de canas.'
+      }
+    ];
+
+    const CATEGORIES = ['Todos', 'Cortes', 'Barba', 'Combos', 'Extras'];
+
+    // Helpers
+    function hasLiveSync() {
+      return Boolean(CONFIG.APPS_SCRIPT_URL && CONFIG.APPS_SCRIPT_URL.startsWith('https://'));
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toDateStr(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function timeToMin(hhmm) {
+      const [h, m] = String(hhmm).split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function minToTime(totalMin) {
+      const h = String(Math.floor(totalMin / 60)).padStart(2, '0');
+      const m = String(totalMin % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function formatDisplayDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function generateFolio() {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `NC-${rand}`;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = type === 'error'
+        ? 'border-red-500/40 bg-charcoal text-red-200'
+        : 'border-brass/50 bg-charcoal text-cream';
+      el.className = `px-4 py-3 rounded-xl border shadow-lg text-xs font-medium flex items-center gap-2 ${styles}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 3400);
+    }
+
+    function setSyncBadge(mode, text) {
+      const badge = document.getElementById('sync-status-badge');
+      if (!badge) return;
+      const styles = {
+        live: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
+        loading: 'border-brass/40 bg-brass/10 text-brass',
+        online: 'border-brass/40 bg-brass/10 text-brass',
+        error: 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+      };
+      const dots = {
+        live: 'bg-emerald-400',
+        loading: 'bg-brass animate-pulse',
+        online: 'bg-brass',
+        error: 'bg-amber-400'
+      };
+      badge.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border ${styles[mode] || styles.online}`;
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dots[mode] || dots.online}"></span>${escapeHtml(text)}`;
+    }
+
+    function loadBookings() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveBookings(list) {
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    // App State
+    const state = {
+      activeCategory: 'Todos',
+      selectedServiceId: 'combo-clasico',
+      selectedExtraKey: '',
+      selectedBarberId: 'any',
+      selectedDate: toDateStr(new Date()),
+      selectedTime: null,
+      selectedAssignedBarberId: null,
+      bookings: loadBookings(),
+      remoteBusyByDate: {}, // { 'YYYY-MM-DD': [{ barberId, start, end }] }
+      lastConfirmed: null,
+      isSubmitting: false
+    };
+
+    // Remote Google Calendar / Sheets Sync
+    async function fetchRemoteAvailability(dateStr) {
+      if (!hasLiveSync()) return;
+      setSyncBadge('loading', 'Consultando Google Calendar...');
+      try {
+        const url = `${CONFIG.APPS_SCRIPT_URL}?action=availability&date=${encodeURIComponent(dateStr)}`;
+        const res = await fetch(url, { method: 'GET' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.busy)) {
+          state.remoteBusyByDate[dateStr] = data.busy;
+          setSyncBadge('live', 'Google Calendar conectado');
+          renderTimeSlots();
+          renderSummary();
+        } else {
+          setSyncBadge('online', 'Agenda en línea');
+        }
+      } catch (err) {
+        setSyncBadge('error', 'Agenda en línea (sin respuesta de Calendar)');
+      }
+    }
+
+    async function fetchRemoteBookings() {
+      if (!hasLiveSync()) return;
+      try {
+        const url = `${CONFIG.APPS_SCRIPT_URL}?action=list`;
+        const res = await fetch(url, { method: 'GET' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.bookings)) {
+          state.bookings = data.bookings;
+          saveBookings(state.bookings);
+          setSyncBadge('live', 'Google Calendar conectado');
+          updateBookingUI();
+        }
+      } catch (err) {
+        // Keep current bookings silently if offline
+      }
+    }
+
+    // Rendering: Services
+    function renderServiceFilters() {
+      const container = document.getElementById('service-filters');
+      container.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = state.activeCategory === cat;
+        btn.className = `px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+          active
+            ? 'bg-brass border-brass text-obsidian font-semibold'
+            : 'border-borderwarm bg-charcoal text-muted hover:text-cream hover:border-brass/50'
+        }`;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          state.activeCategory = cat;
+          renderServiceFilters();
+          renderServices();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderServices() {
+      const grid = document.getElementById('services-grid');
+      const items = state.activeCategory === 'Todos'
+        ? SERVICES
+        : SERVICES.filter(s => s.category === state.activeCategory);
+
+      grid.innerHTML = items.map(s => `
+        <article class="rounded-2xl border ${s.popular ? 'border-brass/60' : 'border-borderwarm'} bg-charcoal p-5 flex flex-col justify-between hover:border-brass/70 transition-colors">
+          <div>
+            <div class="flex items-start justify-between gap-3">
+              <span class="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-surface text-brass font-semibold">${escapeHtml(s.category)}</span>
+              ${s.popular ? '<span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-brass/15 text-brass font-semibold">Más pedido</span>' : ''}
+            </div>
+            <h3 class="text-lg font-semibold text-cream mt-3">${escapeHtml(s.name)}</h3>
+            <p class="text-xs text-muted mt-1.5 leading-relaxed">${escapeHtml(s.desc)}</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-borderwarm/70 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-lg font-bold text-brass">$${s.price} <span class="text-[11px] font-normal text-muted">MXN</span></p>
+              <p class="text-[11px] text-muted flex items-center gap-1 mt-0.5">
+                <i data-lucide="clock" class="w-3 h-3"></i> ${s.duration} min
+              </p>
+            </div>
+            <button type="button" data-select-service="${s.id}"
+                    class="px-3.5 py-2 rounded-lg bg-surface border border-borderwarm text-xs font-semibold text-cream hover:bg-brass hover:text-obsidian hover:border-brass transition-colors">
+              Reservar
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('[data-select-service]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedServiceId = btn.dataset.selectService;
+          state.selectedTime = null;
+          document.getElementById('book-service').value = state.selectedServiceId;
+          switchTab('book');
+          updateBookingUI();
+          document.getElementById('agenda').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+      lucide.createIcons();
+    }
+
+    // Rendering: Barbers
+    function renderBarbers() {
+      const grid = document.getElementById('barbers-grid');
+      grid.innerHTML = BARBERS.map(b => `
+        <article class="rounded-2xl border border-borderwarm bg-charcoal p-6 flex flex-col justify-between hover:border-brass/50 transition-colors">
+          <div>
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brass/30 to-surface border border-brass/50 flex items-center justify-center font-serif text-xl font-bold text-brass shrink-0">
+                ${escapeHtml(b.initials)}
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold text-cream leading-tight">${escapeHtml(b.name)}</h3>
+                <p class="text-xs text-brass mt-0.5">${escapeHtml(b.role)}</p>
+              </div>
+            </div>
+            <p class="text-xs text-muted mt-4 leading-relaxed">${escapeHtml(b.bio)}</p>
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              ${b.specialties.map(sp => `<span class="text-[11px] px-2.5 py-1 rounded-full bg-obsidian border border-borderwarm text-cream/90">${escapeHtml(sp)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-borderwarm/70 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-muted">${escapeHtml(b.schedule)}</span>
+            <button type="button" data-select-barber="${b.id}"
+                    class="px-3 py-1.5 rounded-lg border border-brass/50 text-xs font-semibold text-brass hover:bg-brass hover:text-obsidian transition-colors whitespace-nowrap">
+              Agendar
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('[data-select-barber]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedBarberId = btn.dataset.selectBarber;
+          state.selectedTime = null;
+          document.getElementById('book-barber').value = state.selectedBarberId;
+          switchTab('book');
+          updateBookingUI();
+          document.getElementById('agenda').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+    }
+
+    function populateBookingSelects() {
+      const svcSelect = document.getElementById('book-service');
+      svcSelect.innerHTML = SERVICES.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${s.duration} min · $${s.price} MXN)</option>`).join('');
+      svcSelect.value = state.selectedServiceId;
+
+      const barberSelect = document.getElementById('book-barber');
+      barberSelect.innerHTML = `<option value="any">Cualquier barbero disponible</option>` +
+        BARBERS.map(b => `<option value="${b.id}">${escapeHtml(b.name)} — ${escapeHtml(b.role)}</option>`).join('');
+      barberSelect.value = state.selectedBarberId;
+
+      const panelFilter = document.getElementById('panel-barber-filter');
+      panelFilter.innerHTML = `<option value="all">Todos los barberos</option>` +
+        BARBERS.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+
+      const dateInput = document.getElementById('book-date');
+      const today = toDateStr(new Date());
+      const maxDate = new Date();
+      maxDate.setDate(maxDate.getDate() + 45);
+      dateInput.min = today;
+      dateInput.max = toDateStr(maxDate);
+      dateInput.value = state.selectedDate;
+    }
+
+    function getSelectionMetrics() {
+      const service = SERVICES.find(s => s.id === state.selectedServiceId) || SERVICES[0];
+      const extra = EXTRAS[state.selectedExtraKey] || EXTRAS[''];
+      return {
+        service,
+        extra,
+        duration: service.duration + extra.duration,
+        total: service.price + extra.price
+      };
+    }
+
+    function isBarberWorkingOnDate(barber, dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dayOfWeek = new Date(y, m - 1, d).getDay(); // 0 = Sun, 1 = Mon
+      if (dayOfWeek === 0 && !barber.worksSunday) return false;
+      if (Array.isArray(barber.daysOff) && barber.daysOff.includes(dayOfWeek)) return false;
+      return true;
+    }
+
+    function isSlotFreeForBarber(barber, dateStr, startMin, durationMin) {
+      if (!isBarberWorkingOnDate(barber, dateStr)) return false;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const isSunday = new Date(y, m - 1, d).getDay() === 0;
+      const openMin = barber.openHour * 60;
+      const closeMin = (isSunday ? 16 : barber.closeHour) * 60;
+      const endMin = startMin + durationMin;
+
+      if (startMin < openMin || endMin > closeMin) return false;
+
+      // Skip past slots if booking for today
+      const now = new Date();
+      if (dateStr === toDateStr(now)) {
+        const nowMin = now.getHours() * 60 + now.getMinutes() + 15;
+        if (startMin < nowMin) return false;
+      }
+
+      const proposedEndWithBuffer = endMin + CONFIG.bufferMinutes;
+
+      // Check local/synced bookings
+      const activeBookings = state.bookings.filter(
+        bk => bk.date === dateStr && bk.barberId === barber.id && bk.status !== 'Cancelada'
+      );
+      for (const bk of activeBookings) {
+        const bkStart = timeToMin(bk.time);
+        const bkEnd = bkStart + Number(bk.duration) + CONFIG.bufferMinutes;
+        if (startMin < bkEnd && proposedEndWithBuffer > bkStart) {
+          return false;
+        }
+      }
+
+      // Check remote busy blocks from Google Calendar
+      const remoteBusy = state.remoteBusyByDate[dateStr] || [];
+      for (const ev of remoteBusy) {
+        if (ev.barberId && ev.barberId !== 'all' && ev.barberId !== barber.id) continue;
+        const evStart = timeToMin(ev.start);
+        const evEnd = timeToMin(ev.end) + CONFIG.bufferMinutes;
+        if (startMin < evEnd && proposedEndWithBuffer > evStart) {
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    function renderTimeSlots() {
+      const grid = document.getElementById('slots-grid');
+      const emptyMsg = document.getElementById('slots-empty-msg');
+      const dateLabel = document.getElementById('slots-date-label');
+      dateLabel.textContent = formatDisplayDate(state.selectedDate);
+
+      const { duration } = getSelectionMetrics();
+      const candidates = state.selectedBarberId === 'any'
+        ? BARBERS
+        : BARBERS.filter(b => b.id === state.selectedBarberId);
+
+      const [y, m, d] = state.selectedDate.split('-').map(Number);
+      const isSunday = new Date(y, m - 1, d).getDay() === 0;
+      const lastSlotMin = (isSunday ? 15 * 60 + 30 : 19 * 60 + 30);
+
+      const allSlots = [];
+      for (let min = 10 * 60; min <= lastSlotMin; min += CONFIG.slotStepMinutes) {
+        const timeStr = minToTime(min);
+        const availableBarber = candidates.find(b => isSlotFreeForBarber(b, state.selectedDate, min, duration));
+        allSlots.push({ timeStr, min, availableBarber: availableBarber || null });
+      }
+
+      const anyWorking = candidates.some(b => isBarberWorkingOnDate(b, state.selectedDate));
+      const freeCount = allSlots.filter(s => s.availableBarber).length;
+
+      if (!anyWorking) {
+        grid.innerHTML = '';
+        emptyMsg.textContent = 'Este barbero no labora en la fecha seleccionada. Elige otro día o selecciona "Cualquier barbero disponible".';
+        emptyMsg.classList.remove('hidden');
+        state.selectedTime = null;
+        return;
+      }
+
+      if (freeCount === 0) {
+        grid.innerHTML = '';
+        emptyMsg.textContent = 'No hay espacios libres disponibles para esta fecha y duración de servicio. Prueba otro día.';
+        emptyMsg.classList.remove('hidden');
+        state.selectedTime = null;
+        return;
+      }
+
+      emptyMsg.classList.add('hidden');
+
+      if (state.selectedTime) {
+        const stillFree = allSlots.find(s => s.timeStr === state.selectedTime && s.availableBarber);
+        if (!stillFree) {
+          state.selectedTime = null;
+          state.selectedAssignedBarberId = null;
+        } else {
+          state.selectedAssignedBarberId = stillFree.availableBarber.id;
+        }
+      }
+
+      grid.innerHTML = allSlots.map(slot => {
+        const isFree = Boolean(slot.availableBarber);
+        const isSelected = isFree && state.selectedTime === slot.timeStr;
+        if (!isFree) {
+          return `<button type="button" disabled class="slot-btn py-2.5 px-2 rounded-lg border border-borderwarm/40 bg-surface/40 text-muted/40 text-xs line-through cursor-not-allowed">${slot.timeStr}</button>`;
+        }
+        return `<button type="button" data-slot-time="${slot.timeStr}" data-slot-barber="${slot.availableBarber.id}"
+                        class="slot-btn py-2.5 px-2 rounded-lg border border-borderwarm bg-obsidian text-cream text-xs font-medium ${isSelected ? 'selected' : ''}">
+                  ${slot.timeStr}
+                </button>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-slot-time]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedTime = btn.dataset.slotTime;
+          state.selectedAssignedBarberId = btn.dataset.slotBarber;
+          renderTimeSlots();
+          renderSummary();
+        });
+      });
+    }
+
+    function renderSummary() {
+      const { service, extra, duration, total } = getSelectionMetrics();
+      document.getElementById('sum-service').textContent = service.name;
+      document.getElementById('sum-extra').textContent = extra.name;
+
+      let barberText = 'Cualquier disponible';
+      if (state.selectedBarberId !== 'any') {
+        const b = BARBERS.find(x => x.id === state.selectedBarberId);
+        barberText = b ? b.name : '—';
+      } else if (state.selectedAssignedBarberId && state.selectedTime) {
+        const b = BARBERS.find(x => x.id === state.selectedAssignedBarberId);
+        barberText = b ? `${b.name} (asignado)` : '—';
+      }
+
+      document.getElementById('sum-barber').textContent = barberText;
+      document.getElementById('sum-date').textContent = formatDisplayDate(state.selectedDate);
+      document.getElementById('sum-time').textContent = state.selectedTime ? `${state.selectedTime} hrs` : 'Por elegir';
+      document.getElementById('sum-duration').textContent = `${duration} min`;
+      document.getElementById('sum-total').textContent = `$${total} MXN`;
+    }
+
+    function updateBookingUI() {
+      renderTimeSlots();
+      renderSummary();
+      renderBookingsPanel();
+    }
+
+    // Bookings Panel
+    function renderBookingsPanel() {
+      const filterBarber = document.getElementById('panel-barber-filter').value || 'all';
+      const activeCount = state.bookings.filter(b => b.status !== 'Cancelada').length;
+      document.getElementById('bookings-count').textContent = activeCount;
+
+      const sorted = [...state.bookings]
+        .filter(b => filterBarber === 'all' || b.barberId === filterBarber)
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+      const tbody = document.getElementById('panel-bookings-tbody');
+      const emptyMsg = document.getElementById('panel-empty-msg');
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = '';
+        emptyMsg.classList.remove('hidden');
+        return;
+      }
+      emptyMsg.classList.add('hidden');
+
+      tbody.innerHTML = sorted.map(bk => {
+        const statusColors = {
+          Confirmada: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          Completada: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+          Cancelada: 'bg-red-500/15 text-red-300 border-red-500/30'
+        };
+        const badgeClass = statusColors[bk.status] || statusColors.Confirmada;
+        return `
+          <tr class="hover:bg-surface/40 transition-colors">
+            <td class="py-3 pr-3 font-mono text-xs text-brass">${escapeHtml(bk.folio)}</td>
+            <td class="py-3 px-3 text-xs">
+              <div class="text-cream font-medium">${escapeHtml(formatDisplayDate(bk.date))}</div>
+              <div class="text-muted">${escapeHtml(bk.time)} hrs · ${escapeHtml(bk.duration)} min</div>
+            </td>
+            <td class="py-3 px-3 text-xs">
+              <div class="text-cream font-medium">${escapeHtml(bk.clientName)}</div>
+              <div class="text-muted">${escapeHtml(bk.phone)}</div>
+            </td>
+            <td class="py-3 px-3 text-xs">
+              <div class="text-cream">${escapeHtml(bk.serviceName)}</div>
+              <div class="text-muted">$${escapeHtml(bk.total)} MXN${bk.extraName && bk.extraName !== 'Ninguno' ? ' + ' + escapeHtml(bk.extraName) : ''}</div>
+            </td>
+            <td class="py-3 px-3 text-xs text-cream">${escapeHtml(bk.barberName)}</td>
+            <td class="py-3 px-3">
+              <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium border ${badgeClass}">${escapeHtml(bk.status)}</span>
+            </td>
+            <td class="py-3 pl-3 text-right whitespace-nowrap space-x-1">
+              ${bk.status === 'Confirmada' ? `
+                <button type="button" data-action="complete" data-id="${escapeHtml(bk.id)}" class="px-2 py-1 rounded border border-blue-500/40 text-blue-300 text-[11px] hover:bg-blue-500/15">Completar</button>
+                <button type="button" data-action="cancel" data-id="${escapeHtml(bk.id)}" class="px-2 py-1 rounded border border-red-500/40 text-red-300 text-[11px] hover:bg-red-500/15">Cancelar</button>
+              ` : `
+                <button type="button" data-action="restore" data-id="${escapeHtml(bk.id)}" class="px-2 py-1 rounded border border-borderwarm text-muted text-[11px] hover:text-cream">Reactivar</button>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          const target = state.bookings.find(x => x.id === id);
+          if (!target) return;
+          const newStatus = action === 'complete' ? 'Completada' : action === 'cancel' ? 'Cancelada' : 'Confirmada';
+          target.status = newStatus;
+          saveBookings(state.bookings);
+          updateBookingUI();
+          showToast(action === 'cancel' ? `Cita ${target.folio} cancelada. Horario liberado.` : `Estado de ${target.folio} actualizado.`);
+
+          if (hasLiveSync()) {
+            try {
+              await fetch(CONFIG.APPS_SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  action: 'updateStatus',
+                  folio: target.folio,
+                  status: newStatus,
+                  eventId: target.eventId || ''
+                })
+              });
+            } catch (e) {}
+          }
+        });
+      });
+    }
+
+    function switchTab(tab) {
+      const bookBtn = document.getElementById('tab-book-btn');
+      const panelBtn = document.getElementById('tab-panel-btn');
+      const bookView = document.getElementById('view-book');
+      const panelView = document.getElementById('view-panel');
+
+      if (tab === 'book') {
+        bookBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-brass text-obsidian transition-colors flex items-center gap-2';
+        panelBtn.className = 'px-4 py-2 rounded-lg text-sm font-medium text-muted hover:text-cream transition-colors flex items-center gap-2';
+        bookView.classList.remove('hidden');
+        panelView.classList.add('hidden');
+      } else {
+        panelBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-brass text-obsidian transition-colors flex items-center gap-2';
+        bookBtn.className = 'px-4 py-2 rounded-lg text-sm font-medium text-muted hover:text-cream transition-colors flex items-center gap-2';
+        panelView.classList.remove('hidden');
+        bookView.classList.add('hidden');
+        renderBookingsPanel();
+      }
+    }
+
+    function buildGoogleCalendarUrl(booking) {
+      const [y, m, d] = booking.date.split('-').map(Number);
+      const [hh, mm] = booking.time.split(':').map(Number);
+      const start = new Date(y, m - 1, d, hh, mm, 0);
+      const end = new Date(start.getTime() + booking.duration * 60000);
+      const fmt = dt => dt.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      const title = `${booking.serviceName} - ${CONFIG.shopName}`;
+      const details = `Folio: ${booking.folio}\nBarbero: ${booking.barberName}\nTotal estimado: $${booking.total} MXN${booking.notes ? '\nNotas: ' + booking.notes : ''}`;
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: title,
+        dates: `${fmt(start)}/${fmt(end)}`,
+        details,
+        location: CONFIG.address
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function downloadICS(booking) {
+      const [y, m, d] = booking.date.split('-').map(Number);
+      const [hh, mm] = booking.time.split(':').map(Number);
+      const start = new Date(y, m - 1, d, hh, mm, 0);
+      const end = new Date(start.getTime() + booking.duration * 60000);
+      const fmt = dt => dt.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Navaja y Corte//Agenda//ES',
+        'BEGIN:VEVENT',
+        `UID:${booking.folio}@navajaycorte.mx`,
+        `DTSTAMP:${fmt(new Date())}`,
+        `DTSTART:${fmt(start)}`,
+        `DTEND:${fmt(end)}`,
+        `SUMMARY:${booking.serviceName} - ${CONFIG.shopName}`,
+        `DESCRIPTION:Folio: ${booking.folio}\\nBarbero: ${booking.barberName}\\nTotal est.: $${booking.total} MXN`,
+        `LOCATION:${CONFIG.address}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cita-${booking.folio}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Archivo .ICS descargado para tu calendario.');
+    }
+
+    function exportCSV() {
+      const headers = ['Folio', 'Fecha', 'Hora', 'Duracion(min)', 'Servicio', 'Extra', 'Barbero', 'Cliente', 'Telefono', 'Correo', 'Total(MXN)', 'Estado'];
+      const rows = state.bookings.map(b => [
+        b.folio, b.date, b.time, b.duration, b.serviceName, b.extraName,
+        b.barberName, b.clientName, b.phone, b.email, b.total, b.status
+      ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'citas-navaja-y-corte.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV exportado correctamente.');
+    }
+
+    // Event Bindings
+    function initEvents() {
+      document.getElementById('book-service').addEventListener('change', e => {
+        state.selectedServiceId = e.target.value;
+        updateBookingUI();
+      });
+
+      document.getElementById('book-extra').addEventListener('change', e => {
+        state.selectedExtraKey = e.target.value;
+        updateBookingUI();
+      });
+
+      document.getElementById('book-barber').addEventListener('change', e => {
+        state.selectedBarberId = e.target.value;
+        state.selectedTime = null;
+        updateBookingUI();
+      });
+
+      document.getElementById('book-date').addEventListener('change', e => {
+        state.selectedDate = e.target.value || toDateStr(new Date());
+        state.selectedTime = null;
+        updateBookingUI();
+        fetchRemoteAvailability(state.selectedDate);
+      });
+
+      document.getElementById('tab-book-btn').addEventListener('click', () => switchTab('book'));
+      document.getElementById('tab-panel-btn').addEventListener('click', () => switchTab('panel'));
+      document.getElementById('panel-barber-filter').addEventListener('change', renderBookingsPanel);
+      document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
+
+      document.getElementById('sync-now-btn').addEventListener('click', async () => {
+        if (!hasLiveSync()) {
+          showToast('Lista de citas actualizada.');
+          renderBookingsPanel();
+          return;
+        }
+        await Promise.all([
+          fetchRemoteAvailability(state.selectedDate),
+          fetchRemoteBookings()
+        ]);
+        showToast('Citas sincronizadas con Google Calendar.');
+      });
+
+      // Mobile Menu
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+      document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+
+      // Confirm Modal
+      const confirmModal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-close-btn').addEventListener('click', () => confirmModal.classList.add('hidden'));
+      document.getElementById('confirm-ics-btn').addEventListener('click', () => {
+        if (state.lastConfirmed) downloadICS(state.lastConfirmed);
+      });
+      confirmModal.addEventListener('click', e => {
+        if (e.target === confirmModal) confirmModal.classList.add('hidden');
+      });
+
+      // Form Submit
+      document.getElementById('booking-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (state.isSubmitting) return;
+        if (!state.selectedTime) {
+          showToast('Por favor selecciona un horario disponible en el Paso 2.', 'error');
+          document.getElementById('slots-grid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        const submitBtn = document.getElementById('submit-booking-btn');
+        state.isSubmitting = true;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>Reservando cita...</span>';
+
+        const { service, extra, duration, total } = getSelectionMetrics();
+        const assignedBarberId = state.selectedBarberId === 'any' ? state.selectedAssignedBarberId : state.selectedBarberId;
+        const barber = BARBERS.find(b => b.id === assignedBarberId) || BARBERS[0];
+
+        const booking = {
+          id: 'bk-' + Date.now(),
+          folio: generateFolio(),
+          date: state.selectedDate,
+          time: state.selectedTime,
+          duration,
+          serviceId: service.id,
+          serviceName: service.name,
+          extraName: extra.name,
+          barberId: barber.id,
+          barberName: barber.name,
+          total,
+          clientName: document.getElementById('client-name').value.trim(),
+          phone: document.getElementById('client-phone').value.trim(),
+          email: document.getElementById('client-email').value.trim(),
+          notes: document.getElementById('client-notes').value.trim(),
+          status: 'Confirmada',
+          eventId: ''
+        };
+
+        try {
+          if (hasLiveSync()) {
+            try {
+              const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  action: 'create',
+                  folio: booking.folio,
+                  date: booking.date,
+                  time: booking.time,
+                  durationMin: booking.duration,
+                  service: booking.serviceName + (booking.extraName !== 'Ninguno' ? ' + ' + booking.extraName : ''),
+                  serviceName: booking.serviceName,
+                  extraName: booking.extraName,
+                  barberId: booking.barberId,
+                  barberName: booking.barberName,
+                  clientName: booking.clientName,
+                  phone: booking.phone,
+                  email: booking.email,
+                  total: booking.total,
+                  notes: booking.notes
+                })
+              });
+              const data = await res.json();
+              if (data && data.ok === false && data.error === 'SLOT_TAKEN') {
+                showToast('Ese horario se acaba de ocupar. Elige otro horario disponible.', 'error');
+                await fetchRemoteAvailability(state.selectedDate);
+                return;
+              }
+              if (data && data.eventId) booking.eventId = data.eventId;
+            } catch (err) {
+              showToast('Tu cita quedó registrada. Envía tu confirmación por WhatsApp para asegurar tu turno.', 'error');
+            }
+          }
+
+          state.bookings.push(booking);
+          saveBookings(state.bookings);
+          state.lastConfirmed = booking;
+          state.selectedTime = null;
+          document.getElementById('booking-form').reset();
+          updateBookingUI();
+
+          // Populate Confirm Modal
+          document.getElementById('confirm-details').innerHTML = `
+            <div class="flex justify-between gap-3"><span class="text-muted">Folio</span><span class="font-mono text-brass font-semibold">${escapeHtml(booking.folio)}</span></div>
+            <div class="flex justify-between gap-3"><span class="text-muted">Servicio</span><span class="text-cream text-right">${escapeHtml(booking.serviceName)}</span></div>
+            ${booking.extraName !== 'Ninguno' ? `<div class="flex justify-between gap-3"><span class="text-muted">Extra</span><span class="text-cream text-right">${escapeHtml(booking.extraName)}</span></div>` : ''}
+            <div class="flex justify-between gap-3"><span class="text-muted">Barbero</span><span class="text-cream text-right">${escapeHtml(booking.barberName)}</span></div>
+            <div class="flex justify-between gap-3"><span class="text-muted">Fecha y hora</span><span class="text-cream text-right">${escapeHtml(formatDisplayDate(booking.date))} · ${escapeHtml(booking.time)} hrs</span></div>
+            <div class="flex justify-between gap-3 pt-2 border-t border-borderwarm"><span class="text-muted">Total estimado</span><span class="text-brass font-bold">$${escapeHtml(booking.total)} MXN</span></div>
+          `;
+
+          document.getElementById('confirm-gcal-link').href = buildGoogleCalendarUrl(booking);
+
+          const waMsg = encodeURIComponent(
+            `Hola ${CONFIG.shopName}, ya agendé mi cita:\n• Folio: ${booking.folio}\n• Servicio: ${booking.serviceName}${booking.extraName !== 'Ninguno' ? ' + ' + booking.extraName : ''}\n• Barbero: ${booking.barberName}\n• Fecha: ${formatDisplayDate(booking.date)} a las ${booking.time} hrs\n• Nombre: ${booking.clientName}`
+          );
+          document.getElementById('confirm-wa-link').href = `https://wa.me/${CONFIG.whatsappNumber}?text=${waMsg}`;
+
+          confirmModal.classList.remove('hidden');
+          lucide.createIcons();
+        } finally {
+          state.isSubmitting = false;
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Confirmar cita</span>';
+          lucide.createIcons();
+        }
+      });
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
+      renderServiceFilters();
+      renderServices();
+      renderBarbers();
+      populateBookingSelects();
+      initEvents();
+      updateBookingUI();
+      if (hasLiveSync()) {
+        setSyncBadge('live', 'Google Calendar conectado');
+        fetchRemoteAvailability(state.selectedDate);
+        fetchRemoteBookings();
+      }
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
