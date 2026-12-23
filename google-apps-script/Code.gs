@@ -91,34 +91,7 @@ function doGet(e) {
       return jsonResponse({ ok: true, date: dateStr, busy: busy });
     }
 
-    if (action === 'list') {
-      const sheet = getSheet();
-      const values = sheet.getDataRange().getValues();
-      const bookings = [];
-      for (let i = 1; i < values.length; i++) {
-        const row = values[i];
-        if (!row[1]) continue;
-        bookings.push({
-          id: 'row-' + (i + 1),
-          folio: String(row[1]),
-          date: row[2] instanceof Date ? Utilities.formatDate(row[2], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(row[2]),
-          time: row[3] instanceof Date ? Utilities.formatDate(row[3], Session.getScriptTimeZone(), 'HH:mm') : String(row[3]),
-          duration: Number(row[4]) || 40,
-          serviceName: String(row[5]),
-          extraName: String(row[6] || 'Ninguno'),
-          barberId: String(row[7]),
-          barberName: String(row[8]),
-          clientName: String(row[9]),
-          phone: String(row[10]),
-          email: String(row[11]),
-          total: Number(row[12]) || 0,
-          notes: String(row[13] || ''),
-          status: String(row[14] || 'Confirmada'),
-          eventId: String(row[15] || '')
-        });
-      }
-      return jsonResponse({ ok: true, bookings: bookings });
-    }
+    // La acción 'list' fue retirada: exponía las citas de los clientes sin autenticación.
 
     return jsonResponse({ ok: false, error: 'UNKNOWN_ACTION' });
   } catch (err) {
@@ -154,6 +127,19 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: 'FOLIO_NOT_FOUND' });
     }
 
+    // Validación en servidor: consentimiento y WhatsApp a 10 dígitos
+    if (data.privacyConsent !== true) {
+      return jsonResponse({ ok: false, error: 'CONSENT_REQUIRED' });
+    }
+    let phoneDigits = String(data.phone || '').replace(/\D/g, '');
+    if (phoneDigits.startsWith('52') && phoneDigits.length === 12) phoneDigits = phoneDigits.slice(2);
+    if (phoneDigits.startsWith('521') && phoneDigits.length === 13) phoneDigits = phoneDigits.slice(3);
+    if (!/^[2-9]\d{9}$/.test(phoneDigits)) {
+      return jsonResponse({ ok: false, error: 'INVALID_PHONE' });
+    }
+    data.phone = phoneDigits;
+    const consentStamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');
+
     // Crear nueva cita
     const cal = getCalendarForBarber(data.barberId);
     const startDt = new Date(data.date + 'T' + data.time + ':00');
@@ -174,7 +160,8 @@ function doPost(e) {
       '\nTeléfono: ' + data.phone +
       '\nCorreo: ' + data.email +
       '\nTotal est.: $' + data.total + ' MXN' +
-      '\nNotas: ' + (data.notes || 'Sin notas');
+      '\nNotas: ' + (data.notes || 'Sin notas') +
+      '\nAviso de privacidad aceptado: Sí — ' + consentStamp;
 
     const event = cal.createEvent(
       '[' + data.folio + '] ' + data.service + ' - ' + data.clientName,

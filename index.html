@@ -307,7 +307,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="client-name" class="block text-xs text-muted mb-1.5">Nombre completo *</label>
+              <label for="client-name" class="block text-xs text-muted mb-1.5">Nombre y apellido *</label>
               <input id="client-name" type="text" required autocomplete="name" placeholder="Tu nombre y apellido"
                      class="w-full rounded-lg border border-borderwarm bg-obsidian px-3.5 py-2.5 text-sm text-cream placeholder:text-muted/50 focus:outline-none focus:border-brass" />
             </div>
@@ -317,8 +317,8 @@
                      class="w-full rounded-lg border border-borderwarm bg-obsidian px-3.5 py-2.5 text-sm text-cream placeholder:text-muted/50 focus:outline-none focus:border-brass" />
             </div>
             <div class="sm:col-span-2">
-              <label for="client-email" class="block text-xs text-muted mb-1.5">Correo electrónico (para invitación de Calendar) *</label>
-              <input id="client-email" type="email" required autocomplete="email" placeholder="tu.correo@gmail.com"
+              <label for="client-email" class="block text-xs text-muted mb-1.5">Correo electrónico (opcional, para invitación de Calendar)</label>
+              <input id="client-email" type="email" autocomplete="email" placeholder="tu.correo@gmail.com"
                      class="w-full rounded-lg border border-borderwarm bg-obsidian px-3.5 py-2.5 text-sm text-cream placeholder:text-muted/50 focus:outline-none focus:border-brass" />
             </div>
             <div class="sm:col-span-2">
@@ -328,7 +328,11 @@
             </div>
           </div>
 
-          <button id="submit-booking-btn" type="submit" class="mt-6 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-brass text-obsidian font-semibold text-sm hover:bg-brasslight transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+          <label class="mt-5 flex items-start gap-2.5 text-xs text-muted cursor-pointer">
+            <input id="privacy-consent" type="checkbox" class="mt-0.5 accent-[#c9a227]" />
+            <span>Acepto el <a href="#aviso-privacidad" class="text-brass underline">aviso de privacidad</a> y el uso de mis datos solo para gestionar mi cita. *</span>
+          </label>
+          <button id="submit-booking-btn" disabled type="submit" class="mt-6 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-brass text-obsidian font-semibold text-sm hover:bg-brasslight transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
             <i data-lucide="check-circle-2" class="w-4 h-4"></i>
             <span>Confirmar cita</span>
           </button>
@@ -553,11 +557,17 @@
     </div>
   </section>
 
+  <section id="aviso-privacidad" class="border-t border-borderwarm bg-obsidian py-8 px-4 sm:px-6">
+    <div class="max-w-3xl mx-auto text-xs text-muted leading-relaxed">
+      <p><strong class="text-cream">Aviso de privacidad.</strong> En <strong class="text-cream">Navaja &amp; Corte</strong> tratamos los datos que compartes al agendar: tu nombre y apellido, WhatsApp, correo electrónico (opcional) y notas de tu servicio. <strong class="text-cream">¿Para qué?</strong> Solo para gestionar tu cita: confirmarla, contactarte y darte el servicio. No vendemos ni compartimos tus datos con terceros para publicidad. <strong class="text-cream">¿Dónde se guardan?</strong> En herramientas de Google (calendario, correo y hoja de registro) con acceso restringido al responsable del negocio. <strong class="text-cream">Tus derechos:</strong> puedes pedir acceder, corregir, cancelar u oponerte al uso de tus datos (derechos ARCO) por WhatsApp o en sucursal. Al agendar aceptas este aviso. <em>Última actualización: diciembre de 2026.</em></p>
+    </div>
+  </section>
+
   <!-- Footer -->
   <footer class="border-t border-borderwarm bg-obsidian py-8 px-4 sm:px-6 text-center text-xs text-muted">
     <p class="text-cream font-serif text-base mb-1">Navaja &amp; Corte</p>
     <p>&copy; <span id="footer-year">2026</span> Navaja &amp; Corte · Barbería Clásica y Moderna. Todos los derechos reservados.</p>
-    <p class="mt-1">Av. Juárez #245, Col. Centro, Tonalá, Jalisco</p>
+    <p class="mt-1">Av. Juárez #245, Col. Centro, Tonalá, Jalisco · <a href="#aviso-privacidad" class="underline">Aviso de privacidad</a></p>
   </footer>
 
   <!-- Confirmation Modal -->
@@ -806,21 +816,9 @@
     }
 
     async function fetchRemoteBookings() {
-      if (!hasLiveSync()) return;
-      try {
-        const url = `${CONFIG.APPS_SCRIPT_URL}?action=list`;
-        const res = await fetch(url, { method: 'GET' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.bookings)) {
-          state.bookings = data.bookings;
-          saveBookings(state.bookings);
-          setSyncBadge('live', 'Google Calendar conectado');
-          updateBookingUI();
-        }
-      } catch (err) {
-        // Keep current bookings silently if offline
-      }
+      // Retirado por seguridad: el panel ya no descarga las citas de los clientes.
+      // La disponibilidad se consulta con action=availability (solo horarios ocupados).
+      return;
     }
 
     // Rendering: Services
@@ -1191,20 +1189,7 @@
           updateBookingUI();
           showToast(action === 'cancel' ? `Cita ${target.folio} cancelada. Horario liberado.` : `Estado de ${target.folio} actualizado.`);
 
-          if (hasLiveSync()) {
-            try {
-              await fetch(CONFIG.APPS_SCRIPT_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                  action: 'updateStatus',
-                  folio: target.folio,
-                  status: newStatus,
-                  eventId: target.eventId || ''
-                })
-              });
-            } catch (e) {}
-          }
+          // Cambio de estado solo local en la demo; en producción lo hace el negocio desde su Calendar/Sheet.
         });
       });
     }
@@ -1362,12 +1347,28 @@
       });
 
       // Form Submit
+      const consentBox = document.getElementById('privacy-consent');
+      const submitBtnEl = document.getElementById('submit-booking-btn');
+      consentBox.addEventListener('change', () => { submitBtnEl.disabled = !consentBox.checked; });
+
       document.getElementById('booking-form').addEventListener('submit', async e => {
         e.preventDefault();
         if (state.isSubmitting) return;
         if (!state.selectedTime) {
           showToast('Por favor selecciona un horario disponible en el Paso 2.', 'error');
           document.getElementById('slots-grid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        if (!document.getElementById('privacy-consent').checked) {
+          showToast('Acepta el aviso de privacidad para confirmar tu cita.', 'error');
+          return;
+        }
+        let phoneDigits = document.getElementById('client-phone').value.replace(/\D/g, '');
+        if (phoneDigits.startsWith('52') && phoneDigits.length === 12) phoneDigits = phoneDigits.slice(2);
+        if (phoneDigits.startsWith('521') && phoneDigits.length === 13) phoneDigits = phoneDigits.slice(3);
+        if (!/^[2-9]\d{9}$/.test(phoneDigits)) {
+          showToast('Escribe tu WhatsApp a 10 dígitos, por ejemplo 33 1234 5678.', 'error');
           return;
         }
 
@@ -1393,7 +1394,7 @@
           barberName: barber.name,
           total,
           clientName: document.getElementById('client-name').value.trim(),
-          phone: document.getElementById('client-phone').value.trim(),
+          phone: phoneDigits,
           email: document.getElementById('client-email').value.trim(),
           notes: document.getElementById('client-notes').value.trim(),
           status: 'Confirmada',
@@ -1421,7 +1422,8 @@
                   phone: booking.phone,
                   email: booking.email,
                   total: booking.total,
-                  notes: booking.notes
+                  notes: booking.notes,
+                  privacyConsent: true
                 })
               });
               const data = await res.json();
@@ -1441,6 +1443,7 @@
           state.lastConfirmed = booking;
           state.selectedTime = null;
           document.getElementById('booking-form').reset();
+          document.getElementById('submit-booking-btn').disabled = true;
           updateBookingUI();
 
           // Populate Confirm Modal
